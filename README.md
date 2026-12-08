@@ -143,6 +143,8 @@ Practical_Exam/
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js            # deliberately no proxy
+│   ├── public/
+│   │   └── favicon.svg           # custom SwiftParcel tab icon
 │   └── src/
 │       ├── main.jsx
 │       ├── App.jsx
