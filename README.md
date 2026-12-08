@@ -191,7 +191,7 @@ PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
 JWT_SECRET=replace_with_a_long_random_secret_at_least_32_chars
 JWT_EXPIRES_IN=1h
-CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
+CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:5173
 ```
 
 ### Frontend
