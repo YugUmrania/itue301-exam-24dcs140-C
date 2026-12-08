@@ -53,9 +53,25 @@ app.use(errorHandler);
 async function start() {
   await connectDB();
 
-  return app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`SwiftParcel API listening on http://localhost:${PORT}`);
   });
+
+  // Give a clear message instead of an unhandled 'error' crash when another
+  // process (for example a previous dev server) already owns the port.
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(
+        `Port ${PORT} is already in use. Stop the other backend process, then run npm run dev again.`
+      );
+    } else {
+      console.error('Server failed:', error.message);
+    }
+
+    process.exit(1);
+  });
+
+  return server;
 }
 
 if (require.main === module) {

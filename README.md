@@ -420,7 +420,45 @@ All evidence is in `docs/evidence/`.
 
 ---
 
-## 11. Known limitations
+## 11. Troubleshooting
+
+### `EADDRINUSE: address already in use :::5000`
+
+Another backend process is already listening on port 5000. Find and stop it:
+
+```powershell
+Get-NetTCPConnection -LocalPort 5000 -State Listen | Select-Object LocalPort,OwningProcess
+Stop-Process -Id <OwningProcess> -Force
+npm run dev
+```
+
+`server.js` now prints a clear message and exits instead of crashing with an unhandled `error` event. The same check helps for `5173`:
+
+```powershell
+Get-NetTCPConnection -LocalPort 5173 -State Listen | Select-Object LocalPort,OwningProcess
+```
+
+### MongoDB connection failure
+
+Confirm MongoDB is running and reachable:
+
+```powershell
+mongosh --eval "db.runCommand({ ping: 1 })"
+```
+
+Check `MONGO_URI` in `backend/.env`.
+
+### CORS error in the browser
+
+Make sure the exact frontend origin is listed in `CLIENT_ORIGIN`:
+
+```env
+CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
+```
+
+Restart the backend after changing `.env`.
+
+## 12. Known limitations
 
 - Notifications are simulated with `setTimeout`; no real SMS/email provider.
 - Caching and events are in-process (`node-cache`, `EventEmitter`), which is appropriate for a single-instance exam demo but not multi-instance production.
@@ -430,7 +468,7 @@ All evidence is in `docs/evidence/`.
 
 ---
 
-## 12. Author
+## 13. Author
 
 **Yug Umrania (24DCS140)**
 ITUE301 — Advanced Web Development Frameworks
