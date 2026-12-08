@@ -1,9 +1,0 @@
-SwiftParcel - Task 5(b) EventEmitter async ordering evidence
-Captured: 2026-12-08 14:03:35 +05:30
-Listener: backend/listeners/notificationListener.js (2s simulated SMS)
-Handler: res.status(201).json(...) THEN parcelEvents.emit('parcel-booked', ...)
-Proof: the POST 201 log line is printed before [NOTIFY] done two seconds later.
-
-[NOTIFY] start 2026-12-08T08:31:58.129Z -> SPMXEFXNL38213 to Chennai (customer@swiftparcel.test)
-[POST] /api/v1/parcels [201] [17.11 ms]
-[NOTIFY] done 2026-12-08T08:32:00.129Z -> SMS queued for customer@swiftparcel.test

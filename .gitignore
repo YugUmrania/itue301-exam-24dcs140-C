@@ -20,11 +20,8 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Captured evidence logs are part of the submission
-!docs/evidence/*.log
-
-# Transient stderr captures are not evidence
-docs/evidence/*-error.log
+# Exam report is a local deliverable and must not be committed
+*_SetA_Report.pdf
 
 # Exam source material (not part of the submitted application)
 Practical List (1).pdf
