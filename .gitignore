@@ -23,5 +23,8 @@ Thumbs.db
 # Captured evidence logs are part of the submission
 !docs/evidence/*.log
 
+# Transient stderr captures are not evidence
+docs/evidence/*-error.log
+
 # Exam source material (not part of the submitted application)
 Practical List (1).pdf

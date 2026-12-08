@@ -4,8 +4,10 @@ PRACTICAL EXAM — SET A: SWIFTPARCEL
 COMPLETE SOLUTION, EXECUTION PLAN, TEST EVIDENCE AND HANDOFF
 ==============================================================================
 
-STATUS            : IMPLEMENTATION COMPLETE — READY FOR COMMIT + PUSH
-LAST UPDATED      : 2026-12-08 14:0x IST
+STATUS            : COMPLETE — COMMITTED AND PUSHED TO origin/main
+LAST UPDATED      : 2026-12-08 14:08 IST
+FINAL COMMIT      : 7fac50f (docs: add setup guide, API reference, evidence index and handoff)
+PUSHED BRANCH     : main -> origin/main (tracking configured)
 QUESTION SET      : Set A — SwiftParcel Courier Booking & Tracking System
 REPOSITORY        : https://github.com/YugUmrania/itue301-exam-24dcs140-C
 LOCAL PROJECT     : C:\Users\umran\Documents\Yug\College Subjects\Adv_Web_dev_frame\Practical_Exam
@@ -457,6 +459,21 @@ Approx expected exam timeline (from instruction):
 Actual commits are made at the real current time. If work runs past a slot,
 commit what exists; never backdate commits.
 
+ACTUAL COMMITS (2026-12-08, real local timestamps)
+  0cd4b6f  chore: scaffold SwiftParcel project and pin dependencies
+  5a2e313  feat(backend): add Express server, JWT auth and middleware
+  1d8c7b9  feat(backend): implement parcel rules, hub cache and async notifications
+  0bc28c2  feat(frontend): build React SPA with auth, booking, tracking and agent pages
+  609612e  test: add API smoke suite and capture browser, cache and event evidence
+  7fac50f  docs: add setup guide, API reference, evidence index and handoff
+
+PUSH RESULT
+  git push -u origin main
+  * [new branch] main -> main
+  branch 'main' set up to track 'origin/main'.
+  Working tree clean before and after the push.
+  Remote: https://github.com/YugUmrania/itue301-exam-24dcs140-C.git
+
 ==============================================================================
 9. VIVA / ORAL EXAM NOTES
 ==============================================================================
@@ -641,11 +658,11 @@ Verification
   [x] MongoDB persistence captured
 
 Git
-  [ ] initialize repo (if .git missing)
-  [ ] set remote to ...-C.git
-  [ ] staged meaningful commits
-  [ ] push to origin main
-  [ ] confirm clean status and final SHA
+  [x] initialize repo (if .git missing)
+  [x] set remote to ...-C.git
+  [x] staged meaningful commits
+  [x] push to origin main
+  [x] confirm tracking, clean status and final SHA
 
 After the final push, report:
   - Repository URL
