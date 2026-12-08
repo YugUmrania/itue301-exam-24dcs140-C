@@ -138,6 +138,9 @@ Practical_Exam/
 │       ├── charge.js
 │       ├── parcelFlow.js
 │       └── trackingId.js
+├── docs/
+│   ├── evidence/                # screenshots, logs, test outputs
+│   └── postman/                 # importable collection + environment
 ├── frontend/
 │   ├── .env.example
 │   ├── index.html
@@ -162,7 +165,6 @@ Practical_Exam/
 │           ├── MyParcelsPage.jsx
 │           ├── AgentPanel.jsx
 │           └── NotFoundPage.jsx
-└── docs/evidence/                # screenshots, logs, test outputs
 ```
 
 ---
@@ -193,7 +195,7 @@ PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
 JWT_SECRET=replace_with_a_long_random_secret_at_least_32_chars
 JWT_EXPIRES_IN=1h
-CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:5173
+CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
 ```
 
 ### Frontend
@@ -422,7 +424,87 @@ All evidence is in `docs/evidence/`.
 
 ---
 
-## 11. Troubleshooting
+## 11. Postman testing
+
+A ready-to-import collection is included:
+
+- `docs/postman/SwiftParcel.postman_collection.json`
+- `docs/postman/SwiftParcel.postman_environment.json`
+
+### Import
+
+1. Open Postman → **Import**.
+2. Import both JSON files.
+3. Select the **SwiftParcel Local** environment in the top-right environment selector.
+4. Run the requests in order, or open the collection menu → **Run collection**.
+
+### The important request — `03 — Book parcel (POST /parcels → 201)`
+
+| Field | Value |
+| --- | --- |
+| Method | `POST` |
+| URL | `{{baseUrl}}/parcels` |
+| Auth | `Bearer {{token}}` |
+| Body | raw JSON |
+
+```json
+{
+  "originHubId": "{{hubId}}",
+  "destinationCity": "Mumbai",
+  "weightKg": 2,
+  "serviceType": "express"
+}
+```
+
+Expected response: **`201 Created`**
+
+```json
+{
+  "success": true,
+  "message": "Parcel booked successfully",
+  "parcel": {
+    "trackingId": "SP...",
+    "destinationCity": "Mumbai",
+    "weightKg": 2,
+    "serviceType": "express",
+    "charge": 135,
+    "status": "booked"
+  }
+}
+```
+
+Requests `01` and `02` save `token` and `hubId` automatically. If you prefer doing it manually:
+
+1. `POST {{baseUrl}}/auth/login` with the customer credentials → copy `token`.
+2. `GET {{baseUrl}}/hubs` → copy the `_id` of an operational hub.
+3. `POST {{baseUrl}}/parcels` with the body above and header
+   `Authorization: Bearer <token>`.
+
+### What to capture for the exam
+
+Take one screenshot showing all of these in Postman:
+
+- Request method **POST** and URL ending in `/api/v1/parcels`
+- **Authorization** tab showing `Bearer …` (you may blur the token)
+- **Body** tab showing the JSON
+- **Status: 201 Created**
+- Response JSON containing `trackingId`, `"charge": 135`, `"status": "booked"`
+- The **Test Results** tab showing all checks passed
+
+The collection also demonstrates `400` validation, `401`/`403` auth failures,
+`409` duplicate email, cache headers, and agent status transitions.
+
+### Common Postman errors
+
+| Result | Cause / fix |
+| --- | --- |
+| `401` | Run the login request again; the token expired or `{{token}}` is empty |
+| `400` | `hubId` is missing/closed, weight outside 0.1–30, or service not standard/express |
+| `404` | Wrong URL; it must start with `{{baseUrl}}` = `http://localhost:5000/api/v1` |
+| `ECONNREFUSED` | Backend is not running on port 5000 |
+| `409` | Expected only for request `06` (duplicate email) |
+
+## 12. Troubleshooting
 
 ### `EADDRINUSE: address already in use :::5000`
 
@@ -460,7 +542,7 @@ CLIENT_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
 
 Restart the backend after changing `.env`.
 
-## 12. Known limitations
+## 13. Known limitations
 
 - Notifications are simulated with `setTimeout`; no real SMS/email provider.
 - Caching and events are in-process (`node-cache`, `EventEmitter`), which is appropriate for a single-instance exam demo but not multi-instance production.
@@ -470,7 +552,7 @@ Restart the backend after changing `.env`.
 
 ---
 
-## 13. Author
+## 14. Author
 
 **Yug Umrania (24DCS140)**
 ITUE301 — Advanced Web Development Frameworks
