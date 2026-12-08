@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment files (real secrets must never be committed)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Logs and editor files
+*.log
+*.pid
+npm-debug.log*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Captured evidence logs are part of the submission
+!docs/evidence/*.log
+
+# Exam source material (not part of the submitted application)
+Practical List (1).pdf
