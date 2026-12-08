@@ -1,0 +1,134 @@
+SwiftParcel API smoke test
+Base URL: http://localhost:5000/api/v1
+Started: 2026-12-08T08:28:25.505Z
+
+GET /health -> status=200 x-cache=- time=67.74ms
+      {"success":true,"message":"SwiftParcel API is running"}
+
+PASS  Health endpoint responds
+POST /auth/login (customer) -> status=200 x-cache=- time=149.27ms
+      {"success":true,"message":"Login successful","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTdiZjRhYzk0MzQyMWY0MmZmMTYyNiIsInJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc5NjcxODUwNSwiZXhwIjoxNzk2NzIyMTA1fQ.E0U6WyjK4jkL_x5h9U8Ojtozf6vCCvhNY_P1E_aDEOM","role":"customer","customer":{"id":"6b17bf4ac943421f42ff1626","nam...
+
+PASS  Seeded customer can log in
+PASS  Customer login returns customer role
+PASS  Login response never exposes password
+POST /auth/login (agent) -> status=200 x-cache=- time=77.90ms
+      {"success":true,"message":"Login successful","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTdiZjRhYzk0MzQyMWY0MmZmMTYyNyIsInJvbGUiOiJhZ2VudCIsImlhdCI6MTc5NjcxODUwNSwiZXhwIjoxNzk2NzIyMTA1fQ.p0kb8xGUAvY6y6LE0Ta_VQpjZJIj16NT0SJsjHF7B3E","role":"agent","customer":{"id":"6b17bf4ac943421f42ff1627","name":"Riy...
+
+PASS  Seeded agent can log in
+PASS  Agent login returns agent role
+GET /parcels/my without token -> status=401 x-cache=- time=2.82ms
+      {"success":false,"message":"Authentication token is missing"}
+
+PASS  Protected route rejects missing token
+PATCH /parcels/:id/status as customer -> status=403 x-cache=- time=7.74ms
+      {"success":false,"message":"You do not have permission to perform this action"}
+
+PASS  Customer is forbidden from agent status updates
+GET /hubs (first) -> status=200 x-cache=MISS time=12.25ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":true,"pincode":"380001","updatedAt":"2026-12-08T08:26:49.897Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0,...
+
+PASS  Hub list loads
+PASS  First hub request is a cache MISS
+PASS  At least three hubs are seeded
+GET /hubs (second) -> status=200 x-cache=HIT time=2.78ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":true,"pincode":"380001","updatedAt":"2026-12-08T08:26:49.897Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0,...
+
+PASS  Second hub request is a cache HIT
+PASS  An operational hub exists
+PASS  A non-operational hub exists
+POST /auth/register (with role=agent attempt) -> status=201 x-cache=- time=82.23ms
+      {"success":true,"message":"Registration successful","customer":{"id":"6b17bfa962ebbf19f6eba9ed","name":"Smoke Test Customer","email":"smoke.1796718505833@swiftparcel.test","phone":"9999999999","role":"customer"}}
+
+PASS  New customer registration succeeds
+PASS  Registration ignores client-supplied agent role
+PASS  Registration response never exposes password
+POST /auth/register (duplicate email) -> status=409 x-cache=- time=76.70ms
+      {"success":false,"message":"A record with this email already exists"}
+
+PASS  Duplicate email maps to 409
+POST /auth/login (new customer) -> status=200 x-cache=- time=74.00ms
+      {"success":true,"message":"Login successful","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTdiZmE5NjJlYmJmMTlmNmViYTllZCIsInJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc5NjcxODUwNiwiZXhwIjoxNzk2NzIyMTA2fQ.IAOWgf-hO0P9fOGnR19-WqdMmGTzIfUQK8Mw75M3Jwk","role":"customer","customer":{"id":"6b17bfa962ebbf19f6eba9ed","nam...
+
+PASS  New customer can log in
+POST /parcels (invalid validation) -> status=400 x-cache=- time=3.03ms
+      {"success":false,"message":"Invalid parcel details","errors":["Destination city is required","Weight must be a number between 0.1 and 30 kg","Service type must be standard or express"]}
+
+PASS  Invalid parcel body is rejected before database write
+POST /parcels (non-operational hub) -> status=400 x-cache=- time=3.63ms
+      {"success":false,"message":"Origin hub is not operational"}
+
+PASS  Non-operational origin hub is rejected
+POST /parcels (2 kg express) -> status=201 x-cache=- time=17.90ms
+      {"success":true,"message":"Parcel booked successfully","parcel":{"trackingId":"SPMXEFT3Z24279","customerId":"6b17bf4ac943421f42ff1626","originHubId":{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","city":"Ahmedabad"},"destinationCity":"Mumbai","weightKg":2,"serviceType":"express","charge":135,"status...
+
+PASS  Parcel booking returns 201
+PASS  Server generated a tracking ID
+PASS  Server ignored client charge and computed 2 kg express = 135
+PASS  New parcel starts in booked status
+GET /parcels/my -> status=200 x-cache=- time=6.65ms
+      {"success":true,"count":4,"parcels":[{"_id":"6b17bfaa62ebbf19f6eba9f6","trackingId":"SPMXEFT3Z24279","customerId":"6b17bf4ac943421f42ff1626","originHubId":{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","city":"Ahmedabad"},"destinationCity":"Mumbai","weightKg":2,"serviceType":"express","charge":135,"...
+
+PASS  Customer can list own parcels
+PASS  New parcel appears in my parcels
+PATCH /parcels/:id/status booked -> in-transit -> status=200 x-cache=- time=8.93ms
+      {"success":true,"message":"Parcel status updated","parcel":{"_id":"6b17bfaa62ebbf19f6eba9f6","trackingId":"SPMXEFT3Z24279","customerId":"6b17bf4ac943421f42ff1626","originHubId":{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","city":"Ahmedabad"},"destinationCity":"Mumbai","weightKg":2,"serviceType":"e...
+
+PASS  Agent moves parcel to the next status
+PASS  Parcel status updated to in-transit
+PATCH /parcels/:id/status skipped move -> status=400 x-cache=- time=3.61ms
+      {"success":false,"message":"Invalid status move. Next allowed status is out-for-delivery"}
+
+PASS  Skipped status transition is rejected
+POST /parcels (owner test parcel) -> status=201 x-cache=- time=8.76ms
+      {"success":true,"message":"Parcel booked successfully","parcel":{"trackingId":"SPMXEFT4045454","customerId":"6b17bf4ac943421f42ff1626","originHubId":{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","city":"Ahmedabad"},"destinationCity":"Jaipur","weightKg":1,"serviceType":"standard","charge":70,"status...
+
+PASS  Second parcel created for owner test
+PATCH /parcels/:id/cancel as another customer -> status=403 x-cache=- time=2.29ms
+      {"success":false,"message":"You can only cancel your own parcel"}
+
+PASS  Cancelling another customer parcel returns 403
+PATCH /parcels/:id/cancel as owner -> status=200 x-cache=- time=5.01ms
+      {"success":true,"message":"Parcel cancelled successfully","parcel":{"_id":"6b17bfaa62ebbf19f6ebaa02","trackingId":"SPMXEFT4045454","customerId":"6b17bf4ac943421f42ff1626","originHubId":{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","city":"Ahmedabad"},"destinationCity":"Jaipur","weightKg":1,"service...
+
+PASS  Owner can cancel a booked parcel
+PASS  Cancelled parcel has cancelled status
+PASS  Cache invalidation toggle 1 succeeds
+GET /hubs (measured MISS 1) -> status=200 x-cache=MISS time=2.53ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":false,"pincode":"380001","updatedAt":"2026-12-08T08:28:26.131Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0...
+
+PASS  Measured hub request 1 is MISS
+PASS  Cache invalidation toggle 2 succeeds
+GET /hubs (measured MISS 2) -> status=200 x-cache=MISS time=2.20ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":true,"pincode":"380001","updatedAt":"2026-12-08T08:28:26.139Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0,...
+
+PASS  Measured hub request 2 is MISS
+PASS  Cache invalidation toggle 3 succeeds
+GET /hubs (measured MISS 3) -> status=200 x-cache=MISS time=4.18ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":false,"pincode":"380001","updatedAt":"2026-12-08T08:28:26.145Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0...
+
+PASS  Measured hub request 3 is MISS
+GET /hubs (measured HIT 1) -> status=200 x-cache=HIT time=0.84ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":false,"pincode":"380001","updatedAt":"2026-12-08T08:28:26.145Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0...
+
+PASS  Measured hub request 1 is HIT
+GET /hubs (measured HIT 2) -> status=200 x-cache=HIT time=0.70ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":false,"pincode":"380001","updatedAt":"2026-12-08T08:28:26.145Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0...
+
+PASS  Measured hub request 2 is HIT
+GET /hubs (measured HIT 3) -> status=200 x-cache=HIT time=0.73ms
+      {"success":true,"count":3,"hubs":[{"_id":"6b17bf49c943421f42ff1623","name":"SwiftParcel Main Hub","__v":0,"city":"Ahmedabad","createdAt":"2026-12-08T08:26:49.897Z","isOperational":false,"pincode":"380001","updatedAt":"2026-12-08T08:28:26.145Z"},{"_id":"6b17bf49c943421f42ff1624","name":"SwiftParcel North Hub","__v":0...
+
+PASS  Measured hub request 3 is HIT
+GET unknown route -> status=404 x-cache=- time=0.88ms
+      {"success":false,"message":"Route not found: GET /api/v1/this-route-does-not-exist"}
+
+PASS  Unknown route returns structured 404
+Cache timing summary
+MISS readings: 2.53, 2.2, 4.18 ms
+HIT readings : 0.84, 0.7, 0.73 ms
+Average MISS : 2.97 ms
+Average HIT  : 0.76 ms
+
+Finished: 2026-12-08T08:28:26.159Z
+Result: ALL CHECKS PASSED

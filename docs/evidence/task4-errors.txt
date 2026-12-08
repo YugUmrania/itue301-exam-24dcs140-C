@@ -1,0 +1,155 @@
+SwiftParcel - Task 4 middleware / validation error evidence
+Captured: 2026-12-08T08:32:26.698Z
+
+Customer login
+POST http://localhost:5000/api/v1/auth/login
+Request body: {"email":"customer@swiftparcel.test","password":"Customer@123"}
+HTTP 200 (174.19 ms)
+{
+  "success": true,
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTdiZjRhYzk0MzQyMWY0MmZmMTYyNiIsInJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc5NjcxODc0NiwiZXhwIjoxNzk2NzIyMzQ2fQ.b9bMfXV-bt0l2pbVXvg1d290syJLcfFvuhxkeMyHeWY",
+  "role": "customer",
+  "customer": {
+    "id": "6b17bf4ac943421f42ff1626",
+    "name": "Aarav Customer",
+    "email": "customer@swiftparcel.test",
+    "phone": "9876543210",
+    "role": "customer"
+  }
+}
+
+Agent login
+POST http://localhost:5000/api/v1/auth/login
+Request body: {"email":"agent@swiftparcel.test","password":"Agent@123"}
+HTTP 200 (97.75 ms)
+{
+  "success": true,
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTdiZjRhYzk0MzQyMWY0MmZmMTYyNyIsInJvbGUiOiJhZ2VudCIsImlhdCI6MTc5NjcxODc0NiwiZXhwIjoxNzk2NzIyMzQ2fQ.qn4uVDT30DCtLK1Chaqkg_p-2-s0JGwZQLqTMLiIAa0",
+  "role": "agent",
+  "customer": {
+    "id": "6b17bf4ac943421f42ff1627",
+    "name": "Riya Agent",
+    "email": "agent@swiftparcel.test",
+    "phone": "9876501234",
+    "role": "agent"
+  }
+}
+
+401 - missing JWT
+GET http://localhost:5000/api/v1/parcels/my
+HTTP 401 (2.27 ms)
+{
+  "success": false,
+  "message": "Authentication token is missing"
+}
+
+401 - malformed JWT
+GET http://localhost:5000/api/v1/parcels/my
+HTTP 401 (4.97 ms)
+{
+  "success": false,
+  "message": "Authentication token is invalid or expired"
+}
+
+403 - customer cannot hit agent-only status endpoint
+PATCH http://localhost:5000/api/v1/parcels/000000000000000000000000/status
+Request body: {"status":"in-transit"}
+HTTP 403 (4.37 ms)
+{
+  "success": false,
+  "message": "You do not have permission to perform this action"
+}
+
+Hub list (needed for a valid hub id)
+GET http://localhost:5000/api/v1/hubs
+HTTP 200 (1.94 ms)
+{
+  "success": true,
+  "count": 3,
+  "hubs": [
+    {
+      "_id": "6b17bf49c943421f42ff1623",
+      "name": "SwiftParcel Main Hub",
+      "__v": 0,
+      "city": "Ahmedabad",
+      "createdAt": "2026-12-08T08:26:49.897Z",
+      "isOperational": true,
+      "pincode": "380001",
+      "updatedAt": "2026-12-08T08:28:26.156Z"
+    },
+    {
+      "_id": "6b17bf49c943421f42ff1624",
+      "name": "SwiftParcel North Hub",
+      "__v": 0,
+      "city": "Gandhinagar",
+      "createdAt": "2026-12-08T08:26:49.981Z",
+      "isOperational": true,
+      "pincode": "382010",
+      "updatedAt": "2026-12-08T08:26:49.981Z"
+    },
+    {
+      "_id": "6b17bf49c943421f42ff1625",
+      "name": "SwiftParcel South Hub",
+      "__v": 0,
+      "city": "Surat",
+      "createdAt": "2026-12-08T08:26:49.983Z",
+      "isOperational": false,
+      "pincode": "395003",
+      "updatedAt": "2026-12-08T08:26:49.983Z"
+    }
+  ]
+}
+
+400 - parcel validation errors
+POST http://localhost:5000/api/v1/parcels
+Request body: {"originHubId":"6b17bf49c943421f42ff1623","destinationCity":"   ","weightKg":"heavy","serviceType":"teleport"}
+HTTP 400 (1.93 ms)
+{
+  "success": false,
+  "message": "Invalid parcel details",
+  "errors": [
+    "Destination city is required",
+    "Weight must be a number between 0.1 and 30 kg",
+    "Service type must be standard or express"
+  ]
+}
+
+409 - duplicate email on registration
+POST http://localhost:5000/api/v1/auth/register
+Request body: {"name":"Duplicate Customer","email":"customer@swiftparcel.test","password":"Customer@123"}
+HTTP 409 (88.02 ms)
+{
+  "success": false,
+  "message": "A record with this email already exists"
+}
+
+400 - non-operational hub business rule
+POST http://localhost:5000/api/v1/parcels
+Request body: {"originHubId":"6b17bf49c943421f42ff1625","destinationCity":"Kolkata","weightKg":1,"serviceType":"standard"}
+HTTP 400 (4.45 ms)
+{
+  "success": false,
+  "message": "Origin hub is not operational"
+}
+
+400 - invalid status transition
+PATCH http://localhost:5000/api/v1/parcels/6b17c07e62ebbf19f6ebaa1d/status
+Request body: {"status":"delivered"}
+HTTP 400 (5.14 ms)
+{
+  "success": false,
+  "message": "Invalid status move. Next allowed status is in-transit"
+}
+
+Assertions
+PASS  missing token => 401
+PASS  malformed token => 401
+PASS  customer on agent route => 403
+PASS  invalid parcel body => 400
+PASS  duplicate email => 409
+PASS  non-operational hub => 400
+PASS  invalid status transition => 400
+
+Result: ALL ERROR CHECKS PASSED

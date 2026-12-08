@@ -1,0 +1,78 @@
+SwiftParcel - MongoDB persistence evidence
+Captured: 2026-12-08 14:03:20 +05:30
+Database: swiftparcel (mongodb://127.0.0.1:27017/swiftparcel)
+
+--- Most recent parcels (server-generated charge + status) ---
+[
+  {
+    trackingId: 'SPMXEFXNL38213',
+    destinationCity: 'Chennai',
+    weightKg: 3.5,
+    serviceType: 'express',
+    charge: 180,
+    status: 'booked'
+  },
+  {
+    trackingId: 'SPDEMO1002',
+    destinationCity: 'Pune',
+    weightKg: 1.5,
+    serviceType: 'standard',
+    charge: 80,
+    status: 'in-transit'
+  },
+  {
+    trackingId: 'SPDEMO1001',
+    destinationCity: 'Mumbai',
+    weightKg: 2,
+    serviceType: 'express',
+    charge: 135,
+    status: 'booked'
+  },
+  {
+    trackingId: 'SPDEMO1003',
+    destinationCity: 'Bengaluru',
+    weightKg: 4,
+    serviceType: 'express',
+    charge: 195,
+    status: 'delivered'
+  }
+]
+--- Count by status ---
+[
+  {
+    _id: 'booked',
+    total: 2
+  },
+  {
+    _id: 'delivered',
+    total: 1
+  },
+  {
+    _id: 'in-transit',
+    total: 1
+  }
+]
+--- Hubs ---
+[
+  {
+    name: 'SwiftParcel Main Hub',
+    city: 'Ahmedabad',
+    isOperational: true
+  },
+  {
+    name: 'SwiftParcel North Hub',
+    city: 'Gandhinagar',
+    isOperational: true
+  },
+  {
+    name: 'SwiftParcel South Hub',
+    city: 'Surat',
+    isOperational: false
+  }
+]
+--- Customer password hash is stored, never plain text ---
+{
+  email: 'customer@swiftparcel.test',
+  role: 'customer',
+  passwordPrefix: '$2b$10$'
+}
